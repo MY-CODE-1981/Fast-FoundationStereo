@@ -142,6 +142,16 @@ Below are visualizations of the intermediate results in our pseudo-labeling proc
 
 $\color{red}{\textsf{This dataset will be released soon by (03/11).}}$
 
+# Citation
+```bibtex
+@article{wen2026fastfoundationstereo,
+  title={{Fast-FoundationStereo}: Real-Time Zero-Shot Stereo Matching},
+  author={Bowen Wen and Shaurya Dewan and Stan Birchfield},
+  journal={CVPR},
+  year={2026}
+}
+```
+
 # Contact
 Please contact [Bowen Wen](https://wenbowen123.github.io/) for questions and commercial inquiries.
 

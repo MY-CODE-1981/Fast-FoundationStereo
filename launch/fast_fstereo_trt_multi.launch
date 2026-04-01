@@ -1,0 +1,79 @@
+<launch>
+    <!--
+    Fast-FoundationStereo TensorRT Multi-Camera Launch File
+    2-engine TRT architecture (feature_runner + post_runner) with GWC volume intermediate.
+
+    Usage:
+      roslaunch fast_foundation_stereo fast_fstereo_trt_multi.launch
+      roslaunch fast_foundation_stereo fast_fstereo_trt_multi.launch engine_dir:=/path/to/engines
+    -->
+
+    <!-- Engine directory containing feature_runner.engine, post_runner.engine, onnx.yaml -->
+    <arg name="engine_dir" default="$(find fast_foundation_stereo)/output" />
+    <arg name="baseline" default="0.05" />
+
+    <!-- Point cloud filtering parameters -->
+    <arg name="min_depth" default="0.01" />
+    <arg name="enable_voxel_filter" default="false" />
+    <arg name="enable_outlier_removal" default="false" />
+    <arg name="use_cupy" default="false" />
+
+    <!-- cam0 TRT node (GPU 0) -->
+    <node pkg="fast_foundation_stereo"
+          type="fast_fstereo_trt_node_compressed.py"
+          name="fast_fstereo_cam0"
+          output="screen"
+          respawn="true">
+        <env name="CUDA_VISIBLE_DEVICES" value="0"/>
+        <param name="engine_dir" value="$(arg engine_dir)" />
+        <param name="baseline" value="$(arg baseline)" />
+        <param name="enable_pointcloud" value="true" />
+        <param name="enable_disparity" value="false" />
+        <param name="pointcloud_rate" value="1" />
+        <param name="frame_skip" value="1" />
+        <param name="frame_id" value="cam0_optical" />
+        <param name="min_depth" value="$(arg min_depth)" />
+        <param name="enable_voxel_filter" value="$(arg enable_voxel_filter)" />
+        <param name="enable_outlier_removal" value="$(arg enable_outlier_removal)" />
+        <param name="use_cupy" value="$(arg use_cupy)" />
+        <!-- Input: compressed images -->
+        <remap from="stereo/left/image_rectified/compressed" to="/ros_cam0/stereo/left/image_rectified_remote/compressed" />
+        <remap from="stereo/right/image_rectified/compressed" to="/ros_cam0/stereo/right/image_rectified_remote/compressed" />
+        <remap from="stereo/left/camera_info_rectified" to="/ros_cam0/stereo/left/camera_info_rectified_remote" />
+        <!-- Output: depth, color, pointcloud -->
+        <remap from="stereo/depth_estimation/depth_raw" to="/ros_cam0/stereo/depth_estimation/depth_raw" />
+        <remap from="stereo/depth_estimation/color/compressed" to="/ros_cam0/stereo/depth_estimation/color/compressed" />
+        <remap from="stereo/depth_estimation/disparity" to="/ros_cam0/stereo/depth_estimation/disparity" />
+        <remap from="stereo/depth_estimation/pointcloud" to="/ros_cam0/stereo/depth_estimation/pointcloud" />
+    </node>
+
+    <!-- cam2 TRT node (GPU 1, delayed start) -->
+    <node pkg="fast_foundation_stereo"
+          type="fast_fstereo_trt_node_compressed.py"
+          name="fast_fstereo_cam2"
+          output="screen"
+          respawn="true"
+          launch-prefix="bash -c 'sleep 3; exec $0 $@' ">
+        <env name="CUDA_VISIBLE_DEVICES" value="1"/>
+        <param name="engine_dir" value="$(arg engine_dir)" />
+        <param name="baseline" value="$(arg baseline)" />
+        <param name="enable_pointcloud" value="true" />
+        <param name="enable_disparity" value="false" />
+        <param name="pointcloud_rate" value="1" />
+        <param name="frame_skip" value="1" />
+        <param name="frame_id" value="cam2_optical" />
+        <param name="min_depth" value="$(arg min_depth)" />
+        <param name="enable_voxel_filter" value="$(arg enable_voxel_filter)" />
+        <param name="enable_outlier_removal" value="$(arg enable_outlier_removal)" />
+        <param name="use_cupy" value="$(arg use_cupy)" />
+        <!-- Input: compressed images -->
+        <remap from="stereo/left/image_rectified/compressed" to="/ros_cam2/stereo/left/image_rectified_remote/compressed" />
+        <remap from="stereo/right/image_rectified/compressed" to="/ros_cam2/stereo/right/image_rectified_remote/compressed" />
+        <remap from="stereo/left/camera_info_rectified" to="/ros_cam2/stereo/left/camera_info_rectified_remote" />
+        <!-- Output: depth, color, pointcloud -->
+        <remap from="stereo/depth_estimation/depth_raw" to="/ros_cam2/stereo/depth_estimation/depth_raw" />
+        <remap from="stereo/depth_estimation/color/compressed" to="/ros_cam2/stereo/depth_estimation/color/compressed" />
+        <remap from="stereo/depth_estimation/disparity" to="/ros_cam2/stereo/depth_estimation/disparity" />
+        <remap from="stereo/depth_estimation/pointcloud" to="/ros_cam2/stereo/depth_estimation/pointcloud" />
+    </node>
+</launch>

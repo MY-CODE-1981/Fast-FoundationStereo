@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>fast_foundation_stereo</name>
+  <version>1.0.0</version>
+  <description>Fast-FoundationStereo TensorRT ROS node for real-time stereo depth estimation (CVPR 2026, 10x faster)</description>
+
+  <maintainer email="todo@todo.com">initial</maintainer>
+  <license>NVIDIA Proprietary</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>message_filters</depend>
+
+  <export>
+  </export>
+</package>
